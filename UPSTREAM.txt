@@ -7,6 +7,9 @@ Commit:   6af598b25e9a6b5ce371b43e534a6e2cc10c64a6 (2026-11-21)
 
 FoldDeck version history
 1.0.0  first FoldDeck build, from DroidDeck 0.7.1 (6af598b)
+1.0.1  sprite artwork next to the FoldDeck wordmark (built on the PC, reusing the 1.0.0 native runtime)
+1.0.2  sprite launcher icon, Claude Hub entry
+1.0.3  Claude Hub category Games; Hub entry kept when the light launcher icon is chosen
 
 To take a newer DroidDeck: press "Sync fork" on GitHub (or merge upstream/main),
 then update Version and Commit above and bump FoldDeck's versionName by 0.0.1 in app/build.gradle.

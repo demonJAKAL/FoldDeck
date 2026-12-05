@@ -73,7 +73,6 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:allowBackup="false"
         android:allowAudioPlaybackCapture="true"
-       
         android:label="@string/app_name"
         android:theme="@style/AppTheme"
         android:hardwareAccelerated="true"
@@ -177,6 +176,7 @@
                 <action android:name="app.claudehub.action.APP" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <meta-data android:name="app.claudehub.category" android:value="Games" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -190,6 +190,11 @@
             android:icon="@mipmap/sprite_launcher"
             android:enabled="false"
             android:exported="true">
+            <intent-filter>
+                <action android:name="app.claudehub.action.APP" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="app.claudehub.category" android:value="Games" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
