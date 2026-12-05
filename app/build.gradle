@@ -122,10 +122,13 @@ def variantSuffixes = rootProject.file('tools/release/variants.txt').readLines()
     .collect { def f = it.trim().split(/\s+/); "${f[1]}=${f[2] == '-' ? '' : f[2]}" }
     .join(';')
 
+def packagedRuntime = project.findProperty('foldDeckPackagedRuntime')?.toString()?.with { file(it) }
+
 android {
     namespace 'com.droiddeck.launcher'
     compileSdk 34
-    ndkVersion project.findProperty('ndkVersion') ?: '27.3.13750724'
+    if (packagedRuntime != null) buildToolsVersion '36.0.0'
+    if (packagedRuntime == null) ndkVersion project.findProperty('ndkVersion') ?: '27.3.13750724'
 
     defaultConfig {
         // FoldDeck: own package so it installs beside DroidDeck. Kotlin packages stay as upstream to keep merges easy.
@@ -133,8 +136,8 @@ android {
         minSdkVersion 26
         targetSdkVersion 34
         // FoldDeck version; the DroidDeck version it is based on is in UPSTREAM.txt.
-        versionCode 20
-        versionName "1.0.0"
+        versionCode 22
+        versionName "1.0.2"
         buildConfigField "String", "BUILD_LABEL", "\"${escapedBuildLabel}\""
         buildConfigField "String", "SOURCE_COMMIT", "\"${sourceCommit}\""
         buildConfigField "int", "PR_NUMBER", "${prNumber}"
@@ -158,7 +161,7 @@ android {
         ndk {
             abiFilters 'arm64-v8a'
         }
-        externalNativeBuild {
+        if (packagedRuntime == null) externalNativeBuild {
             cmake {
                 arguments '-DANDROID_STL=c++_shared'
                 arguments "-DDROIDDECK_VITURE_SDK_DIR=${vitureSdkDir.toString().replace('\\', '/')}"
@@ -167,7 +170,7 @@ android {
         }
     }
 
-    externalNativeBuild {
+    if (packagedRuntime == null) externalNativeBuild {
         cmake {
             path 'src/main/cpp/CMakeLists.txt'
             version '3.22.1'
@@ -213,7 +216,9 @@ android {
         }
         jniLibs {
             useLegacyPackaging = true
+            if (packagedRuntime != null) keepDebugSymbols += ['**/*.so']
             pickFirsts += ['**/libtermux.so']
+            if (packagedRuntime != null) pickFirsts += ['**/*.so']
             excludes += ['**/libproot.so', '**/libopencv_java4.so', '**/libmediapipe_tasks_jni.so']
         }
     }
@@ -334,6 +339,7 @@ tasks.configureEach { task ->
     if (task.name in ['packageDebug', 'packageRelease']) task.dependsOn(verifyRuntimeInputs)
 }
 
+if (packagedRuntime == null) {
 def rustCrateDir = layout.projectDirectory.dir('src/main/rust/stores')
 def rustJniLibsDir = layout.buildDirectory.dir('rustJniLibs')
 def skipRust = (project.findProperty('skipRust')
@@ -380,6 +386,13 @@ def buildVkBridgeServer = tasks.register('buildVkBridgeServer', Exec) {
 }
 android.sourceSets.main.jniLibs.srcDir(vkbridgeJniLibsDir)
 tasks.named('preBuild').configure { dependsOn(buildVkBridgeServer) }
+} else {
+    android.sourceSets.main.assets.setSrcDirs([new File(packagedRuntime, 'assets')])
+    android.sourceSets.main.jniLibs.setSrcDirs([new File(packagedRuntime, 'lib')])
+    tasks.matching { it.name in ['stageRuntimeAssets', 'verifyRuntimeInputs', 'stageSessionScripts', 'stageShortcuts',
+        'stageVitureNotices', 'stageUvcNotices', 'stageGogNotices', 'stageLocalPacks'] }.configureEach { enabled = false }
+}
+
 
 dependencies {
     implementation "org.opencv:opencv:${trackingPack.OPENCV_VERSION}"
